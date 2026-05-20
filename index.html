@@ -13,56 +13,87 @@
             <div class="flex justify-between items-center mb-4">
                 <span class="font-black text-2xl tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">{{ t.logo }}</span>
                 <div class="relative">
-                    <select v-model="lang" @change="syncUrl" class="text-xs bg-white border border-gray-200 pl-3 pr-8 py-2 rounded-xl shadow-sm font-semibold cursor-pointer appearance-none outline-none focus:ring-2 focus:ring-indigo-500 text-gray-700">
+                    <select v-model="lang" class="text-xs bg-white border border-gray-200 pl-3 pr-8 py-2 rounded-xl shadow-sm font-semibold cursor-pointer appearance-none outline-none text-gray-700">
                         <option value="zh">🇨🇳 简体中文</option>
                         <option value="en">🇺🇸 English</option>
-                        <option value="ja">🇯🇵 日本語</option>
                     </select>
                 </div>
             </div>
             <div class="flex bg-gray-200/70 p-1 rounded-2xl text-xs font-bold shadow-inner">
-                <button @click="activeTab = 'fish'" :class="activeTab === 'fish' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500'" class="w-1/3 text-center py-2.5 rounded-xl cursor-pointer transition-all">
+                <button @click="activeTab = 'fish'" :class="activeTab === 'fish' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500'" class="w-1/2 text-center py-2.5 rounded-xl cursor-pointer transition-all">
                     {{ t.navFish }}
                 </button>
-                <button @click="activeTab = 'milkTea'" :class="activeTab === 'milkTea' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500'" class="w-1/3 text-center py-2.5 rounded-xl cursor-pointer transition-all">
+                <button @click="activeTab = 'milkTea'" :class="activeTab === 'milkTea' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500'" class="w-1/2 text-center py-2.5 rounded-xl cursor-pointer transition-all">
                     {{ t.navMilkTea }}
-                </button>
-                <button @click="activeTab = 'love'" :class="activeTab === 'love' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500'" class="w-1/3 text-center py-2.5 rounded-xl cursor-pointer transition-all">
-                    {{ t.navLove }}
                 </button>
             </div>
         </header>
 
         <main class="bg-white rounded-3xl shadow-xl border border-gray-100 p-6 space-y-6">
-            <!-- 1. 摸鱼计算器 -->
+            <!-- 1. 摸鱼计算器 (全新升级版) -->
             <div v-if="activeTab === 'fish'" class="space-y-6">
                 <div class="text-center">
                     <h1 class="text-2xl font-extrabold text-gray-900">{{ t.fishTitle }}</h1>
                     <p class="text-sm text-gray-400 mt-1.5">{{ t.fishSubtitle }}</p>
                 </div>
+                
                 <div class="space-y-4">
+                    <!-- 月薪基础输入 -->
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1.5">{{ t.salaryLabel }}</label>
                         <div class="relative rounded-xl shadow-sm">
-                            <input type="number" v-model="fish.salary" inputmode="numeric" class="w-full pl-4 pr-12 py-2.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
-                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-400 text-sm font-semibold">{{ t.currency }}</div>
+                            <input type="number" v-model="fish.salary" class="w-full pl-4 pr-12 py-2.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 text-sm font-semibold">{{ t.currency }}</div>
                         </div>
                     </div>
+
+                    <!-- 摸鱼行为多选 -->
                     <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-1.5">{{ t.durationLabel }}</label>
-                        <div class="relative rounded-xl shadow-sm">
-                            <input type="number" v-model="fish.duration" inputmode="numeric" class="w-full pl-4 pr-16 py-2.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
-                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-400 text-sm font-semibold">{{ t.unitMin }}</div>
+                        <label class="block text-xs font-bold text-gray-500 mb-2">{{ t.behaviorLabel }}</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div v-for="item in t.fishBehaviors" :key="item.id" 
+                                 @click="toggleBehavior(item.id, item.time)"
+                                 :class="fish.selectedBehaviors.includes(item.id) ? 'border-indigo-600 bg-indigo-50/50 text-indigo-700' : 'border-gray-100 bg-gray-50 text-gray-600'"
+                                 class="border-2 p-3 rounded-xl cursor-pointer text-xs font-medium transition-all select-none flex flex-col justify-between">
+                                <span>{{ item.name }}</span>
+                                <span class="text-[10px] text-gray-400 mt-1 font-bold">+{{ item.time }} {{ t.unitMin }}</span>
+                            </div>
                         </div>
                     </div>
-                    <button @click="calcFish" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-md cursor-pointer text-sm transition-all transform active:scale-[0.99]">
+
+                    <!-- 环境危险系数 -->
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1.5">{{ t.riskLabel }}</label>
+                        <select v-model="fish.riskFactor" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl outline-none bg-white text-sm text-gray-700">
+                            <option v-for="opt in t.riskOptions" :value="opt.val">{{ opt.name }}</option>
+                        </select>
+                    </div>
+
+                    <!-- 额外自定义时间 -->
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1.5">{{ t.extraDurationLabel }}</label>
+                        <div class="relative rounded-xl shadow-sm">
+                            <input type="number" v-model="fish.extraTime" class="w-full pl-4 pr-16 py-2.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 text-sm font-semibold">{{ t.unitMin }}</div>
+                        </div>
+                    </div>
+
+                    <!-- 总时长预览 -->
+                    <div class="text-right text-xs font-bold text-indigo-600">
+                        {{ t.totalTimeText }}: {{ totalFishTime }} {{ t.unitMin }}
+                    </div>
+
+                    <button @click="calcFish" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-md cursor-pointer text-sm transition-all">
                         {{ t.btnText }}
                     </button>
                 </div>
-                <div v-if="fish.result" class="pt-6 border-t border-gray-100 space-y-4 text-sm animate-fade-in">
-                    <div class="bg-indigo-50/60 rounded-2xl p-4 text-gray-700 border border-indigo-50">
-                        <span class="text-xs font-bold text-indigo-500 block mb-1">{{ t.resultTitle }}</span>
+
+                <!-- 结果输出 -->
+                <div v-if="fish.result" class="pt-6 border-t border-gray-100 space-y-4 text-sm">
+                    <div class="bg-indigo-50/60 rounded-2xl p-4 text-gray-700 border border-indigo-50 space-y-2">
+                        <span class="text-xs font-bold text-indigo-500 block">{{ t.resultTitle }}</span>
                         <p class="text-gray-600 font-medium">{{ t.earnText }} <span class="font-black text-green-600 text-2xl mx-0.5">{{ fish.result.money }}</span> {{ t.currency }}</p>
+                        <p class="text-xs text-gray-400 font-medium">{{ t.kfcText }} <span class="text-orange-600 font-bold">{{ fish.result.kfc }}</span> {{ t.kfcUnit }}</p>
                     </div>
                     <div class="border-2 border-dashed border-indigo-100 rounded-2xl p-5 text-center bg-gray-50/30">
                         <p class="text-xs font-bold text-gray-400">{{ t.levelTitle }}</p>
@@ -71,7 +102,7 @@
                 </div>
             </div>
 
-            <!-- 2. 奶茶换算 -->
+            <!-- 2. 奶茶换算 (保留) -->
             <div v-if="activeTab === 'milkTea'" class="space-y-6">
                 <div class="text-center">
                     <h1 class="text-2xl font-extrabold text-gray-900">{{ t.teaTitle }}</h1>
@@ -81,169 +112,143 @@
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1.5">{{ t.priceLabel }}</label>
                         <div class="relative rounded-xl shadow-sm">
-                            <input type="number" v-model="tea.price" inputmode="numeric" class="w-full pl-4 pr-12 py-2.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
-                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-400 text-sm font-semibold">{{ t.currency }}</div>
+                            <input type="number" v-model="tea.price" class="w-full pl-4 pr-12 py-2.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 text-sm font-semibold">{{ t.currency }}</div>
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1.5">{{ t.frequencyLabel }}</label>
                         <div class="relative rounded-xl shadow-sm">
-                            <input type="number" v-model="tea.freq" inputmode="numeric" class="w-full pl-4 pr-16 py-2.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
-                            <div class="absolute inset-y-0right-0 pr-4 flex items-center pointer-events-none text-gray-400 text-sm font-semibold">{{ t.unitCup }}</div>
+                            <input type="number" v-model="tea.freq" class="w-full pl-4 pr-16 py-2.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 text-sm font-semibold">{{ t.unitCup }}</div>
                         </div>
                     </div>
-                    <button @click="calcTea" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-md cursor-pointer text-sm transition-all transform active:scale-[0.99]">
+                    <button @click="calcTea" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-md cursor-pointer text-sm transition-all">
                         {{ t.btnText }}
                     </button>
                 </div>
-                <div v-if="tea.result" class="pt-6 border-t border-gray-100 space-y-4 text-sm animate-fade-in">
+                <div v-if="tea.result" class="pt-6 border-t border-gray-100 space-y-4 text-sm">
                     <div class="bg-indigo-50/60 rounded-2xl p-4 text-gray-700 space-y-2 border border-indigo-50">
                         <span class="text-xs font-bold text-indigo-500 block">{{ t.resultTitle }}</span>
                         <p class="text-gray-600 font-medium">{{ t.yearlyCost }} <span class="font-black text-red-600 text-xl mx-0.5">{{ tea.result.cost }}</span> {{ t.currency }}</p>
-                        <p class="text-gray-500 text-xs pt-1 border-t border-indigo-100/50">{{ t.equivalentStock }} <span class="font-bold text-indigo-600">{{ tea.result.stock1 }}</span> {{ t.unitShare }} / <span class="font-bold text-indigo-600">{{ tea.result.stock2 }}</span> {{ t.unitShare }}</p>
-                        <p class="text-gray-500 text-xs">{{ t.workDaysLost }} <span class="font-bold text-orange-600">{{ tea.result.days }}</span> {{ t.unitDay }}</p>
-                    </div>
-                    <div class="border-2 border-dashed border-indigo-100 rounded-2xl p-5 text-center bg-gray-50/30">
-                        <p class="text-xs font-bold text-gray-400">{{ t.levelTitle }}</p>
-                        <p class="inline-block px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-lg font-black mt-2.5 shadow-sm">{{ t.teaLevels[tea.result.level] }}</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. 恋爱基金 -->
-            <div v-if="activeTab === 'love'" class="space-y-6">
-                <div class="text-center">
-                    <h1 class="text-2xl font-extrabold text-gray-900">{{ t.loveTitle }}</h1>
-                    <p class="text-sm text-gray-400 mt-1.5">{{ t.loveSubtitle }}</p>
-                </div>
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-1.5">{{ t.dateCostLabel }}</label>
-                        <div class="relative rounded-xl shadow-sm">
-                            <input type="number" v-model="love.dateCost" inputmode="numeric" class="w-full pl-4 pr-12 py-2.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
-                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-400 text-sm font-semibold">{{ t.currency }}</div>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-1.5">{{ t.dateFreqLabel }}</label>
-                        <div class="relative rounded-xl shadow-sm">
-                            <input type="number" v-model="love.dateFreq" inputmode="numeric" class="w-full pl-4 pr-16 py-2.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
-                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-400 text-sm font-semibold">{{ t.unitTime }}</div>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-1.5">{{ t.giftCostLabel }}</label>
-                        <div class="relative rounded-xl shadow-sm">
-                            <input type="number" v-model="love.giftCost" inputmode="numeric" class="w-full pl-4 pr-12 py-2.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
-                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-400 text-sm font-semibold">{{ t.currency }}</div>
-                        </div>
-                    </div>
-                    <button @click="calcLove" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-md cursor-pointer text-sm transition-all transform active:scale-[0.99]">
-                        {{ t.btnText }}
-                    </button>
-                </div>
-                <div v-if="love.result" class="pt-6 border-t border-gray-100 space-y-4 text-sm animate-fade-in">
-                    <div class="bg-indigo-50/60 rounded-2xl p-4 text-gray-700 space-y-2 border border-indigo-50">
-                        <span class="text-xs font-bold text-indigo-500 block">{{ t.resultTitle }}</span>
-                        <p class="text-gray-600 font-medium">{{ t.monthlyPureCost }} <span class="font-bold text-indigo-600 text-base mx-0.5">{{ love.result.mPure }}</span> {{ t.currency }}{{ t.perMonth }}</p>
-                        <p class="text-gray-600 font-medium">{{ t.yearlyTotalCost }} <span class="font-black text-red-600 text-xl mx-0.5">{{ love.result.yTotal }}</span> {{ t.currency }}{{ t.perYear }}</p>
-                        <p class="text-gray-500 text-xs pt-1 border-t border-indigo-100/50">{{ t.singleHourCost }} <span class="font-bold text-orange-600">{{ love.result.hCost }}</span> {{ t.currency }}/{{ t.unitHour }}</p>
-                    </div>
-                    <div class="border-2 border-dashed border-indigo-100 rounded-2xl p-5 text-center bg-gray-50/30">
-                        <p class="text-xs font-bold text-gray-400">{{ t.levelTitle }}</p>
-                        <p class="inline-block px-4 py-1.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white text-lg font-black mt-2.5 shadow-sm">{{ t.loveLevels[love.result.level] }}</p>
+                        <p class="text-gray-500 text-xs pt-1 border-t border-indigo-100/50">{{ t.equivalentStock }} <span class="font-bold text-indigo-600">{{ tea.result.stock1 }}</span> {{ t.unitShare }}</p>
                     </div>
                 </div>
             </div>
         </main>
     </div>
 
-    <style>
-        [v-cloak] { display: none; }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
+    <style>[v-cloak] { display: none; }</style>
 
     <script>
         const locales = {
             zh: {
                 logo: "趣算大师 🛠️", btnText: "开始计算", resultTitle: "计算结果", levelTitle: "获得段位",
-                navFish: "摸鱼计算", navMilkTea: "奶茶换算", navLove: "恋爱基金",
-                currency: "元", unitMin: "分钟", unitCup: "杯/周", unitTime: "次/月", unitShare: "股", unitDay: "天", unitHour: "小时", perMonth: "/月", perYear: "/年",
-                fishTitle: "摸鱼计算器 ☕", fishSubtitle: "算算你今天上班摸鱼赚了老板多少钱", salaryLabel: "税前月薪", durationLabel: "本次摸鱼时长", earnText: "你成功白嫖了老板",
-                fishLevels: ["无心恋战", "初级有产者", "薪水小偷", "法外狂徒"],
-                teaTitle: "奶茶资产换算 🧋", teaSubtitle: "少喝一杯奶茶，是不是真的能买房？", priceLabel: "单杯奶茶均价", frequencyLabel: "每周饮用频次", yearlyCost: "一年奶茶总开销:", equivalentStock: "资产折算(代表股):", workDaysLost: "相当于为奶茶白干了:",
-                teaLevels: ["养生达人", "轻度成瘾", "奶茶大亨", "胰岛素公爵"],
-                loveTitle: "恋爱成本核算 👩‍❤️‍👨", loveSubtitle: "清清楚楚谈恋爱，明明白白算算账", dateCostLabel: "单次约会平均花费", dateFreqLabel: "每月约会次数", giftCostLabel: "全年节日送礼预算", 
-                monthlyPureCost: "每月基础约会开支", yearlyTotalCost: "年度浪漫总开支", singleHourCost: "每小时高质量陪伴成本",
-                loveLevels: ["冷淡理智", "温和陪伴", "甜蜜重负", "情圣在世"]
+                navFish: "升级版摸鱼计算", navMilkTea: "奶茶资产换算",
+                currency: "元", unitMin: "分钟", unitCup: "杯/周", unitShare: "股", totalTimeText: "当前累计摸鱼",
+                fishTitle: "带薪摸鱼核算系统 ☕", fishSubtitle: "勾选你的今日行为，精确计算白嫖金额",
+                salaryLabel: "税前常规月薪", behaviorLabel: "今日带薪行为清单（可多选）",
+                riskLabel: "当前工位安全等级（风险系数）", extraDurationLabel: "上述清单未包含的摸鱼时长 (可选)",
+                earnText: "今日已成功白嫖老板：", kfcText: "相当于白蹭了：", kfcUnit: "顿疯狂星期四",
+                fishBehaviors: [
+                    { id: 'toilet', name: '🚽 秘境蹲坑/带薪拉屎', time: 20 },
+                    { id: 'water', name: '💧 频繁接水/起立伸展', time: 10 },
+                    { id: 'phone', name: '📱 假装看资料实则刷手机', time: 30 },
+                    { id: 'gossip', name: '🗣️ 茶水间探讨行业机密', time: 15 },
+                    { id: 'stock', name: '📈 观察绿色金融(看股票)', time: 20 },
+                    { id: 'daze', name: '👁️ 盯着屏幕深度思考(发呆)', time: 25 }
+                ],
+                riskOptions: [
+                    { val: 1.0, name: '🛡️ 背后靠墙：稳如泰山 (系数 1.0)' },
+                    { val: 1.2, name: '⚠️ 开放工位：危机四伏 (系数 1.2 精神损耗加成)' },
+                    { val: 1.5, name: '🚨 老板门口：生死时速 (系数 1.5 刀尖舔血加成)' }
+                ],
+                fishLevels: ["职场老实人", "合格打工人", "薪水窃贼", "摸鱼界扛把子"],
+                teaTitle: "奶茶资产换算 🧋", teaSubtitle: "少喝一杯奶茶，是不是真的能买房？", priceLabel: "单杯奶茶均价", frequencyLabel: "每周饮用频次", yearlyCost: "一年奶茶总开销:", equivalentStock: "资产折算(代表股):"
             },
             en: {
-                logo: "Funny Calc 🛠️", btnText: "Calculate", resultTitle: "Analysis Result", levelTitle: "Your Rank",
-                navFish: "Slack Off", navMilkTea: "Boba Asset", navLove: "Love Fund",
-                currency: "$", unitMin: "Mins", unitCup: "Cups/Wk", unitTime: "Times/Mo", unitShare: "Shares", unitDay: "Days", unitHour: "Hour", perMonth: "/mo", perYear: "/yr",
-                fishTitle: "Paid to Slack Off ☕", fishSubtitle: "Calculate how much you earned while slacking off", salaryLabel: "Monthly Salary", durationLabel: "Slacking Duration", earnText: "You successfully earned from boss",
-                fishLevels: ["Novice Slacker", "Budget Thief", "Time Bandit", "CEO's Nightmare"],
-                teaTitle: "Boba-Nomics 🧋", teaSubtitle: "Does cutting Boba tea really buy you a house?", priceLabel: "Average Boba Price", frequencyLabel: "Cups Per Week", yearlyCost: "Annual Boba Cost:", equivalentStock: "Stock Equivalent:", workDaysLost: "Equal to working for free:",
-                teaLevels: ["Sugar Free", "Daily Sipper", "Boba Whale", "Insulin Aristocrat"],
-                loveTitle: "Cost of Romance 👩‍❤️‍👨", loveSubtitle: "Clear bills make long-lasting sweet thrills", dateCostLabel: "Cost Per Date", dateFreqLabel: "Dates Per Month", giftCostLabel: "Annual Gift Budget",
-                monthlyPureCost: "Monthly Basic Date Cost", yearlyTotalCost: "Annual Romance Budget", singleHourCost: "Cost Per Hour of Romance",
-                loveLevels: ["Eco-Romantic", "Steady Partner", "Deep Investor", "Romance Monarch"]
-            },
-            ja: {
-                logo: "サボり計算機 🛠️", btnText: "計算する", resultTitle: "計算結果", levelTitle: "獲得称号",
-                navFish: "サボり計算", navMilkTea: "タピオカ換算", navLove: "恋愛基金",
-                currency: "円", unitMin: "分", unitCup: "杯/週", unitTime: "回/月", unitShare: "株", unitDay: "日", unitHour: "時間", perMonth: "/月", perYear: "/年",
-                fishTitle: "給料泥棒计算器 ☕", fishSubtitle: "勤務中にサボって実質いくら稼いだか計算します", salaryLabel: "基本月給", durationLabel: "今回のサボり時間", earnText: "あなたは会社から実質",
-                fishLevels: ["サボり初心者", "ポテンシャル泥棒", "ベテラン給料泥棒", "社内ニート神"],
-                teaTitle: "タピオカ資産換算 🧋", teaSubtitle: "タピオカを我慢すれば本当に家が買えるのか？", priceLabel: "タピオカ1杯の平均価格", frequencyLabel: "週の飲む回数", yearlyCost: "年間のタピオカ総支出:", equivalentStock: "資産換算:", workDaysLost: "タピオカのために働く日数:",
-                teaLevels: ["健康第一", "プチ依存症", "タピオカ大富豪", "糖分男爵"],
-                loveTitle: "恋愛コスト計算 👩‍❤️‍👨", loveSubtitle: "スマートに恋をして、クリアに計算する", dateCostLabel: "1回のデート費用", dateFreqLabel: "毎月のデート回数", giftCostLabel: "年間のプレゼント予算",
-                monthlyPureCost: "毎月の基本デート費用", yearlyTotalCost: "年間のロマンス総決算", singleHourCost: "1時間あたりの同伴コスト",
-                loveLevels: ["冷静沈着", "おだやか純愛", "愛の重労働", "希代の愛妻家"]
+                logo: "Funny Calc 🛠️", btnText: "Calculate", resultTitle: "Result", levelTitle: "Rank",
+                navFish: "Slack Off v2", navMilkTea: "Boba Asset",
+                currency: "$", unitMin: "mins", unitCup: "cups/wk", unitShare: "shares", totalTimeText: "Total Slacking Time",
+                fishTitle: "Paid to Slack Off Pro ☕", fishSubtitle: "Check your slacking behaviors today",
+                salaryLabel: "Monthly Salary", behaviorLabel: "Today's Slacking Checklist (Multi-select)",
+                riskLabel: "Cubicle Security Level", extraDurationLabel: "Other Slacking Time (Optional)",
+                earnText: "You successfully pocketed from boss: ", kfcText: "Equals to: ", kfcUnit: " Burgers",
+                fishBehaviors: [
+                    { id: 'toilet', name: '🚽 Long Restroom Break', time: 20 },
+                    { id: 'water', name: '💧 Water Refill & Stretch', time: 10 },
+                    { id: 'phone', name: '📱 Pretend Working (Browsing)', time: 30 },
+                    { id: 'gossip', name: '🗣️ Kitchen Chatting', time: 15 },
+                    { id: 'stock', name: '📈 Checking Stocks/Crypto', time: 20 },
+                    { id: 'daze', name: '👁️ Staring at screen (Staring)', time: 25 }
+                ],
+                riskOptions: [
+                    { val: 1.0, name: '🛡️ Back to the Wall: Safe (x1.0)' },
+                    { val: 1.2, name: '⚠️ Open Space: High Risk (x1.2)' },
+                    { val: 1.5, name: '🚨 Next to CEO: Extreme Danger (x1.5)' }
+                ],
+                fishLevels: ["Honest Employee", "Good Worker", "Time Bandit", "Slacking Legend"],
+                teaTitle: "Boba-Nomics 🧋", teaSubtitle: "Does cutting Boba tea really buy you a house?", priceLabel: "Average Boba Price", frequencyLabel: "Cups Per Week", yearlyCost: "Annual Boba Cost:", equivalentStock: "Stock Equivalent:"
             }
         };
 
         const { createApp, ref, computed } = Vue;
         createApp({
             setup() {
-                const urlParams = new URLSearchParams(window.location.search);
-                const lang = ref(urlParams.get('lang') || 'zh');
+                const lang = ref('zh');
                 const activeTab = ref('fish');
 
-                const fish = ref({ salary: '10000', duration: '30', result: null });
+                const fish = ref({ salary: '10000', selectedBehaviors: [], behaviorTime: 0, riskFactor: 1.0, extraTime: '0', result: null });
                 const tea = ref({ price: '20', freq: '3', result: null });
-                const love = ref({ dateCost: '200', dateFreq: '4', giftCost: '2000', result: null });
 
                 const t = computed(() => locales[lang.value] || locales.zh);
-                const syncUrl = () => {
-                    const params = new URLSearchParams();
-                    params.set('lang', lang.value);
-                    window.history.pushState({}, '', `?${params.toString()}`);
+
+                // 计算总时长
+                const totalFishTime = computed(() => {
+                    const extra = parseFloat(fish.value.extraTime) || 0;
+                    return fish.value.behaviorTime + extra;
+                });
+
+                const toggleBehavior = (id, time) => {
+                    const idx = fish.value.selectedBehaviors.indexOf(id);
+                    if (idx > -1) {
+                        fish.value.selectedBehaviors.splice(idx, 1);
+                        fish.value.behaviorTime -= time;
+                    } else {
+                        fish.value.selectedBehaviors.push(id);
+                        fish.value.behaviorTime += time;
+                    }
                 };
 
                 const calcFish = () => {
-                    const s = parseFloat(fish.value.salary); const d = parseFloat(fish.value.duration);
-                    if (!s || !d) return;
-                    const hourly = s / 21.75 / 8;
-                    fish.value.result = { money: Math.round((d / 60) * hourly), level: d <= 15 ? 1 : d <= 45 ? 2 : 3 };
+                    const s = parseFloat(fish.value.salary);
+                    const tMin = totalFishTime.value;
+                    if (!s || tMin <= 0) return;
+                    
+                    const hourlyRate = s / 21.75 / 8; // 按月工作21.75天，每天8小时算
+                    const baseEarn = (tMin / 60) * hourlyRate;
+                    const finalEarn = Math.round(baseEarn * fish.value.riskFactor);
+                    
+                    // 趣味换算（比如一顿疯狂星期四按 50 元算）
+                    const kfcCost = lang.value === 'zh' ? 50 : 10;
+                    const kfcCount = (finalEarn / kfcCost).toFixed(1);
+
+                    let levelIdx = 0;
+                    if (tMin > 20 && tMin <= 50) levelIdx = 1;
+                    else if (tMin > 50 && tMin <= 90) levelIdx = 2;
+                    else if (tMin > 90) levelIdx = 3;
+
+                    fish.value.result = { money: finalEarn, kfc: kfcCount, level: levelIdx };
                 };
 
                 const calcTea = () => {
                     const p = parseFloat(tea.value.price); const f = parseFloat(tea.value.freq);
                     if (!p || !f) return;
                     const cost = p * f * 52;
-                    tea.value.result = { cost: Math.round(cost), stock1: Math.round(cost / (lang.value === 'zh' ? 400 : 150)), stock2: Math.round(cost / (lang.value === 'zh' ? 1300 : 230)), days: Math.round(cost / (lang.value === 'zh' ? 500 : 200)), level: f <= 2 ? 1 : f <= 5 ? 2 : 3 };
+                    tea.value.result = { cost: Math.round(cost), stock1: Math.round(cost / (lang.value === 'zh' ? 400 : 150)) };
                 };
 
-                const calcLove = () => {
-                    const dc = parseFloat(love.value.dateCost); const df = parseFloat(love.value.dateFreq); const gc = parseFloat(love.value.giftCost);
-                    if (isNaN(dc) || isNaN(df) || isNaN(gc)) return;
-                    const mPure = dc * df; const yTotal = (mPure * 12) + gc;
-                    love.value.result = { mPure: Math.round(mPure), yTotal: Math.round(yTotal), hCost: Math.round((df * 4 * 12) > 0 ? (yTotal / (df * 4 * 12)) : 0), level: yTotal <= 5000 ? 1 : yTotal <= 30000 ? 2 : 3 };
-                };
-
-                return { lang, activeTab, t, fish, tea, love, syncUrl, calcFish, calcTea, calcLove };
+                return { lang, activeTab, t, fish, tea, totalFishTime, toggleBehavior, calcFish, calcTea };
             }
         }).mount('#app');
     </script>
